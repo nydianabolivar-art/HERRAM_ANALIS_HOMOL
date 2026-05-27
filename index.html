@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herramienta de Homologación Académica</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--navy:#0F2A4A;--navy2:#1F4E78;--navy3:#2E6FAB;
+--gold:#C89520;--gold2:#E8B830;--gold-bg:#FBF5E0;
+--green:#1A6B3C;--green-bg:#E6F4EC;--green-b:rgba(26,107,60,.2);
+--red:#A8200D;--red-bg:#FAEAE7;--red-b:rgba(168,32,13,.2);
+--amber:#8B5E0A;--amber-bg:#FDF5E0;--amber-b:rgba(139,94,10,.2);
+--info:#1558B0;--info-bg:#E8F0FB;--info-b:rgba(21,88,176,.2);
+--n50:#F7F8FA;--n100:#EEF0F4;--n200:#D8DCE4;--n400:#9299A6;--n600:#5A6070;--n900:#1A1D23;
+--white:#fff;--r4:4px;--r8:8px;--r12:12px;
+--sh:0 1px 4px rgba(15,42,74,.07)
+}
+html{font-size:14px}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--n50);color:var(--n900);min-height:100vh}
+.topbar{height:3px;background:var(--navy)}
+.hdr{background:var(--navy2);padding:28px 40px 24px}
+.hdr-eyebrow{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold2);margin-bottom:8px}
+.hdr-title{font-size:26px;font-weight:600;color:#fff;margin-bottom:5px}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:14px}
+.hdr-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(200,149,32,.15);border:1px solid rgba(200,149,32,.3);color:var(--gold2);font-size:11px;font-weight:600;padding:6px 16px;border-radius:2px}
+.main{max-width:1100px;margin:0 auto;padding:28px 24px}
+.step-hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.step-n{width:24px;height:24px;border-radius:50%;background:var(--navy2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.step-title{font-size:17px;font-weight:600;color:var(--navy)}
+.step-sub{font-size:12px;color:var(--n600);margin-left:34px;margin-bottom:16px;line-height:1.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:680px){.g2{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--n200);border-radius:var(--r12);box-shadow:var(--sh);overflow:hidden}
+.card-h{padding:12px 16px;border-bottom:1px solid var(--n100);font-size:13px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:7px}
+.card-h .ti{font-size:15px;color:var(--n400)}
+.card-b{padding:16px}
+.lbl{display:block;font-size:10px;font-weight:700;color:var(--navy2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid var(--n200);border-radius:var(--r4);font-family:inherit;font-size:13px;color:var(--n900);background:var(--white);transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(46,111,171,.1)}
+input[readonly]{background:var(--n50);color:var(--navy2);font-weight:600}
+textarea{resize:vertical;min-height:62px;line-height:1.5}
+.fg{margin-bottom:14px}.fg:last-child{margin-bottom:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.uz{border:1.5px dashed var(--n200);border-radius:var(--r8);padding:20px 14px;text-align:center;cursor:pointer;position:relative;background:var(--n50);transition:all .15s}
+.uz:hover,.uz.drag{border-color:var(--navy3);background:#EEF4FB}
+.uz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uz-t{font-size:12px;font-weight:600;color:var(--n900);margin-top:8px;margin-bottom:2px}
+.uz-s{font-size:11px;color:var(--n400)}
+.fmt-row{display:flex;gap:4px;justify-content:center;margin-top:7px}
+.fmt{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:2px;background:var(--n100);color:var(--n600)}
+.fpill{margin-top:8px;padding:8px 12px;background:var(--info-bg);border:1px solid var(--info-b);border-radius:var(--r4);display:flex;align-items:center;gap:8px}
+.fpill-n{flex:1;font-size:11px;font-weight:600;color:var(--info);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpill-rm{background:none;border:none;cursor:pointer;color:var(--red);font-size:17px;line-height:1;padding:0}
+.pb{background:none;border:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;color:var(--n400);display:flex;align-items:center;gap:4px;padding:8px 0 0}
+.pa{display:none}.pa.open{display:block;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 24px;border:none;border-radius:var(--r4);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-navy{background:var(--navy2);color:#fff}.btn-navy:hover{background:var(--navy);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1.5px solid var(--n200);color:var(--n600)}.btn-ghost:hover{border-color:var(--navy2);color:var(--navy2)}
+.btn-full{width:100%;padding:13px}.btn-sm{padding:7px 14px;font-size:11px}
+.mb16{margin-bottom:16px}.mt12{margin-top:12px}
+.divider{height:1px;background:var(--n100);margin:24px 0}
+.loading{display:none;flex-direction:column;align-items:center;gap:10px;padding:32px}.loading.on{display:flex}
+.spinner{width:28px;height:28px;border:2.5px solid var(--n100);border-top-color:var(--navy2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-t{font-size:12px;color:var(--n600)}.ld-s{font-size:11px;color:var(--n400);animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.err-bar{display:none;align-items:center;gap:8px;background:var(--red-bg);border:1px solid var(--red-b);border-radius:var(--r4);padding:9px 13px;font-size:12px;color:var(--red);margin-top:10px}.err-bar.on{display:flex}
+.res-ia{display:none;margin-top:16px}.res-ia.on{display:block;animation:fadeUp .3s ease}
+.res-comp{display:none;margin-top:14px}.res-comp.on{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ring-hero{background:var(--navy);border-radius:var(--r12);padding:22px 24px;display:flex;align-items:center;gap:22px;margin-bottom:14px}
+.ring-info{flex:1}
+.ring-tag{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px}
+.ring-verd{font-size:20px;font-weight:600;color:#fff;margin-bottom:5px}
+.ring-desc{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5}
+.tgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}@media(max-width:600px){.tgrid{grid-template-columns:1fr}}
+.tc{border-radius:var(--r8);padding:13px}
+.tc-h{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.tc-n{font-size:22px;font-weight:600;margin-bottom:8px}
+.tc-l{list-style:none;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto}
+.tc-l::-webkit-scrollbar{width:3px}.tc-l::-webkit-scrollbar-thumb{background:var(--n200);border-radius:2px}
+.tc-l li{font-size:11px;line-height:1.4;padding:4px 8px;border-radius:3px;display:flex;gap:5px;align-items:flex-start}
+.tc-l li::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tc.g{background:var(--green-bg);border:1px solid var(--green-b)}.tc.g .tc-h,.tc.g .tc-n{color:var(--green)}.tc.g li{background:rgba(26,107,60,.06);color:#0F3D22}.tc.g li::before{background:var(--green)}
+.tc.r{background:var(--red-bg);border:1px solid var(--red-b)}.tc.r .tc-h,.tc.r .tc-n{color:var(--red)}.tc.r li{background:rgba(168,32,13,.06);color:#5C1107}.tc.r li::before{background:var(--red)}
+.tc.a{background:var(--amber-bg);border:1px solid var(--amber-b)}.tc.a .tc-h,.tc.a .tc-n{color:var(--amber)}.tc.a li{background:rgba(139,94,10,.06);color:#4A3205}.tc.a li::before{background:var(--amber)}
+.reco-p{background:var(--n50);border:1px solid var(--n200);border-radius:var(--r8);padding:12px 14px;font-size:12px;color:var(--n600);line-height:1.6}.reco-p strong{color:var(--n900)}
+.apply-row{margin-top:12px;padding:12px 14px;background:var(--green-bg);border:1px solid var(--green-b);border-radius:var(--r8);display:flex;align-items:center;gap:10px}
+.apply-txt{font-size:12px;color:var(--green);line-height:1.5}.apply-txt strong{font-weight:600}
+.auto-tag{display:inline-flex;align-items:center;gap:3px;background:var(--green-bg);border:1px solid var(--green-b);border-radius:20px;padding:2px 7px;font-size:10px;font-weight:600;color:var(--green);margin-left:6px;vertical-align:middle}
+input.auto-filled{border-color:var(--green)!important;background:#F0FBF4!important;color:var(--green)!important;font-weight:600}
+.vbox{padding:14px 18px;border-radius:var(--r8);margin-bottom:14px}
+.vbox-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.vbox-title{font-size:22px;font-weight:600;margin-bottom:3px}
+.vbox-det{font-size:12px;opacity:.8}
+.ctable{width:100%;border-collapse:collapse;font-size:12px}
+.ctable th{padding:9px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--navy);color:#fff}
+.ctable th.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy)}
+.ctable td{padding:10px 12px;border-bottom:1px solid var(--n100)}.ctable td.gold-td{background:var(--gold-bg)}
+.ctable tr:last-child td{border-bottom:none}.ctable tr:hover td{background:var(--n50)}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:2px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.pill-g{background:var(--green-bg);color:var(--green)}.pill-r{background:var(--red-bg);color:var(--red)}.pill-a{background:var(--amber-bg);color:var(--amber)}
+.ftr{background:var(--navy);padding:14px 40px;text-align:center;font-size:11px;color:rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="hdr">
+<div class="hdr-eyebrow">Sistema de Análisis Académico</div>
+<h1 class="hdr-title">Herramienta de Homologación y Reconocimiento de Créditos</h1>
+<p class="hdr-sub">Análisis comparativo institucional · Cobertura temática automatizada · Dictamen académico</p>
+<div class="hdr-pill"><i class="ti ti-ruler-2"></i> 1 crédito académico = 48 horas de trabajo total</div>
+</div>
+<div class="main">
+
+<!-- ══ PASO 1: COBERTURA ══ -->
+<div class="mb16">
+<div class="step-hd"><div class="step-n">1</div><div class="step-title">Análisis de cobertura temática</div></div>
+<div class="step-sub">Cargue el plan de área de la institución solicitante y el syllabus de la institución receptora. El sistema extrae los temas de ambos documentos, los compara y calcula el porcentaje de cobertura automáticamente.</div>
+<div class="g2 mb16">
+<div class="card">
+<div class="card-h"><i class="ti ti-school"></i>Institución solicitante</div>
+<div class="card-b">
+<div class="fg"><label class="lbl">Identificador del curso</label><input type="text" id="ia-na" placeholder="Ej: Matemáticas — Colegio Luis Mariano"></div>
+<div class="uz" id="zA" ondragover="dov(event,'A')" ondragleave="dlv('A')" ondrop="ddp(event,'A')">
+<input type="file" id="fA" accept=".pdf,.txt,.docx,.doc" onchange="fsel('A')">
+<i class="ti ti-file-upload" style="font-size:24px;color:var(--n400)"></i>
+<div class="uz-t">Arrastra o haz clic para subir</div>
+<div class="uz-s">Plan de área · Plan de curso · Syllabus</div>
+<div class="fmt-row"><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">TXT</span></div>
+</div>
+<div id="pillA"></div>
+<button class="pb" onclick="tpst('A')"><i class="ti ti-pencil"></i>O pegar el contenido directamente</button>
+<div class="pa" id="psA"><div class="fg"><label class="lbl" style="margin-top:8px">Contenido del plan de área</label><textarea id="txA" rows="6" placeholder="Pegue aquí los temas, unidades, contenidos del curso..."></textarea></div></div>
+</div></div>
+<div class="card">
+<div class="card-h"><i class="ti ti-building-community"></i>Institución receptora</div>
+<div class="card-b">
+<div class="fg"><label class="lbl">Identificador del curso</label><input type="text" id="ia-nb" placeholder="Ej: Matemática Fundamental (43001C) — UCompensar"></div>
+<div class="uz" id="zB" ondragover="dov(event,'B')" ondragleave="dlv('B')" ondrop="ddp(event,'B')">
+<input type="file" id="fB" accept=".pdf,.txt,.docx,.doc" onchange="fsel('B')">
+<i class="ti ti-file-text" style="font-size:24px;color:var(--n400)"></i>
+<div class="uz-t">Arrastra o haz clic para subir</div>
+<div class="uz-s">Syllabus oficial del programa académico</div>
+<div class="fmt-row"><span class="fmt">PDF</span><span class="fmt">DOCX</span><span class="fmt">TXT</span></div>
+</div>
+<div id="pillB"></div>
+<button class="pb" onclick="tpst('B')"><i class="ti ti-pencil"></i>O pegar el contenido directamente</button>
+<div class="pa" id="psB"><div class="fg"><label class="lbl" style="margin-top:8px">Contenido del syllabus</label><textarea id="txB" rows="6" placeholder="Pegue aquí los temas, competencias, contenidos del syllabus..."></textarea></div></div>
+</div></div>
+</div>
+<button class="btn btn-gold btn-full" onclick="runIA()"><i class="ti ti-analyze"></i> Analizar cobertura temática</button>
+<div class="loading" id="ldIA"><div class="spinner"></div><div class="ld-t">Analizando documentos</div><div class="ld-s" id="ldMsg">Extrayendo texto de los archivos...</div></div>
+<div class="err-bar" id="errIA"><i class="ti ti-alert-circle"></i><span id="errMsg"></span></div>
+<div class="res-ia" id="resIA">
+<div class="ring-hero">
+<div style="flex-shrink:0"><svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle id="ringArc" cx="45" cy="45" r="38" fill="none" stroke="#E8B830" stroke-width="7" stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="239" transform="rotate(-90 45 45)" style="transition:stroke-dashoffset 1.2s ease"/><text x="45" y="41" text-anchor="middle" font-size="19" font-weight="600" fill="#fff" id="ringPct">—</text><text x="45" y="54" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.5)">cobertura</text></svg></div>
+<div class="ring-info"><div class="ring-tag">Cobertura temática calculada</div><div class="ring-verd" id="iaVerd">—</div><div class="ring-desc" id="iaDesc">—</div></div>
+</div>
+<div class="tgrid">
+<div class="tc g"><div class="tc-h">Temas en común</div><div class="tc-n" id="cn-n">0</div><ul class="tc-l" id="cn-l"></ul></div>
+<div class="tc r"><div class="tc-h">Brechas detectadas</div><div class="tc-n" id="br-n">0</div><ul class="tc-l" id="br-l"></ul></div>
+<div class="tc a"><div class="tc-h">Temas adicionales</div><div class="tc-n" id="ad-n">0</div><ul class="tc-l" id="ad-l"></ul></div>
+</div>
+<div class="reco-p mb16" id="iaReco"></div>
+<div class="apply-row"><i class="ti ti-arrow-down-circle" style="font-size:18px;color:var(--green)"></i><div class="apply-txt"><strong>Resultado cargado.</strong> El porcentaje de cobertura se aplicó automáticamente en el campo del Paso 2. Complete los demás campos y ejecute el análisis comparativo.</div></div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ PASO 2: COMPARATIVO ══ -->
+<div>
+<div class="step-hd"><div class="step-n">2</div><div class="step-title">Comparativo de homologación</div></div>
+<div class="step-sub">El porcentaje de cobertura se llena automáticamente desde el Paso 1. Complete los demás campos y ejecute el análisis.</div>
+<div class="g2 mb16">
+<div class="card"><div class="card-h"><i class="ti ti-school"></i>Institución solicitante</div><div class="card-b">
+<div class="fg"><label class="lbl">Nombre de la institución</label><input type="text" id="c-iNom" placeholder="Ej: Colegio Luis Mariano"></div>
+<div class="fg"><label class="lbl">Nombre del curso</label><input type="text" id="c-iCurso" placeholder="Ej: Matemática Fundamental"></div>
+<div class="row2 fg"><div><label class="lbl">Horas / semana</label><input type="number" id="c-iHsem" placeholder="Ej: 4" step="0.5" oninput="autoH()"></div><div><label class="lbl">Semanas</label><input type="number" id="c-iSem" value="40" oninput="autoH()"></div></div>
+<div class="fg"><label class="lbl">Total de horas</label><input type="number" id="c-iHtot" placeholder="O ingrese el total" oninput="autoCr()"></div>
+<div class="fg"><label class="lbl">Créditos equivalentes</label><input type="number" id="c-iCred" readonly placeholder="Calculado"></div>
+<div class="fg"><label class="lbl">% Cobertura de contenidos <span class="auto-tag" id="autoTag" style="display:none"><i class="ti ti-check" style="font-size:10px"></i>Desde Paso 1</span></label><input type="number" id="c-iCob" placeholder="Se llena desde Paso 1" min="0" max="100"></div>
+<div class="fg"><label class="lbl">Herramientas / Software</label><input type="text" id="c-iHerr" placeholder="Ej: GeoGebra — o 'Ninguno'"></div>
+<div class="fg"><label class="lbl">Fortalezas</label><textarea id="c-iFort" placeholder="Ej: Énfasis en álgebra..."></textarea></div>
+<div class="fg"><label class="lbl">Limitaciones</label><textarea id="c-iLim" placeholder="Ej: Sin contexto empresarial..."></textarea></div>
+</div></div>
+<div class="card"><div class="card-h"><i class="ti ti-building-community"></i>Institución receptora</div><div class="card-b">
+<div class="fg"><label class="lbl">Nombre de la institución</label><input type="text" id="c-rNom" placeholder="Ej: Fundación Universitaria UCompensar"></div>
+<div class="fg"><label class="lbl">Nombre del curso</label><input type="text" id="c-rCurso" placeholder="Ej: Cálculo Diferencial"></div>
+<div class="fg"><label class="lbl">Código del curso</label><input type="text" id="c-rCod" placeholder="Ej: 43002C"></div>
+<div class="row2 fg"><div><label class="lbl">Horas requeridas</label><input type="number" id="c-rHtot" placeholder="Ej: 144"></div><div><label class="lbl">Créditos</label><input type="number" id="c-rCred" placeholder="Ej: 3" step="0.1"></div></div>
+<div class="row2 fg"><div><label class="lbl">Docencia directa (h)</label><input type="number" id="c-rDoc" placeholder="Ej: 48"></div><div><label class="lbl">Trabajo indep. (h)</label><input type="number" id="c-rInd" placeholder="Ej: 96"></div></div>
+<div class="fg"><label class="lbl">Herramientas requeridas</label><input type="text" id="c-rHerr" placeholder="Ej: Matlab, GeoGebra, PhET"></div>
+<div class="fg"><label class="lbl">Contexto de aplicación</label><select id="c-rCtx"><option value="empresarial">Empresarial y profesional</option><option value="academico">Académico teórico</option><option value="investigativo">Investigativo</option><option value="aplicado">Aplicado a la industria</option><option value="mixto">Mixto</option></select></div>
+<div class="fg"><label class="lbl">Observaciones</label><textarea id="c-rObs" placeholder="Ej: Proyecto integrador requerido..."></textarea></div>
+</div></div>
+</div>
+<button class="btn btn-navy btn-full" onclick="runComp()"><i class="ti ti-scale"></i> Ejecutar análisis comparativo</button>
+<div class="res-comp" id="resComp"><div class="divider"></div><div class="card"><div class="card-h"><i class="ti ti-report"></i>Resultado del análisis comparativo</div><div class="card-b">
+<div class="vbox" id="vBox"></div>
+<div style="overflow-x:auto"><table class="ctable"><thead><tr><th style="width:22%">Criterio</th><th id="th1">Institución solicitante</th><th class="gold" id="th2">Institución receptora</th><th style="width:16%">Equivalencia</th></tr></thead><tbody id="ctBody"></tbody></table></div>
+<div class="reco-p mt12" id="compReco"></div>
+<button class="btn btn-ghost btn-sm mt12" onclick="exportar()"><i class="ti ti-download"></i> Descargar informe (.TXT)</button>
+</div></div></div>
+</div>
+</div>
+<div class="ftr">Sistema de Análisis Académico · Herramienta de Homologación Institucional · 1 Crédito = 48 Horas</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const arch={A:null,B:null};
+const INVALIDOS=['','no registra','ninguno','ninguna','n/a','no','no tiene','sin herramientas','ninguno.','na','no aplica','no registra.','sin software','sin herramienta'];
+function noHerr(s){return!s||INVALIDOS.includes(s.toLowerCase().trim());}
+const STOP=new Set('de la el en y los las del un una que por con para se al es su no lo como más pero sus le ya o este porque esta entre cuando muy sin sobre también me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos esto antes algunos unos otro otras otra tanto esa estos mucho cual poco ella estar estas algunas algo mi mis tu te ti tus a the and of to in is it for that was on are with as at be this have from or had by not but what all were we when your can do how their if will up other about many then them these so some would make like than first been has its now may parte contenido desarrollo competencia resultado aprendizaje estudiante proceso actividad conocimiento habilidad capacidad tema unidad módulo clase sesión taller evaluación trabajo'.split(' '));
+
+function dov(e,id){e.preventDefault();document.getElementById('z'+id).classList.add('drag')}
+function dlv(id){document.getElementById('z'+id).classList.remove('drag')}
+function ddp(e,id){e.preventDefault();dlv(id);if(e.dataTransfer.files[0])proc(e.dataTransfer.files[0],id)}
+function fsel(id){const f=document.getElementById('f'+id).files[0];if(f)proc(f,id)}
+
+async function extractPDF(file){
+  const ab=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+  let txt='';
+  for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const c=await page.getTextContent();txt+=c.items.map(x=>x.str).join(' ')+'\n';}
+  return txt;
+}
+
+function proc(file,id){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const kb=(file.size/1024).toFixed(0);
+  document.getElementById('pill'+id).innerHTML='<div class="fpill"><i class="ti ti-paperclip" style="font-size:14px;color:var(--info)"></i><span class="fpill-n">'+file.name+' — '+kb+' KB</span><button class="fpill-rm" onclick="rmA(\''+id+'\')"><i class="ti ti-x"></i></button></div>';
+  if(ext==='pdf'){
+    arch[id]={type:'pdf',file:file,name:file.name};
+  } else if(ext==='docx'||ext==='doc'){
+    arch[id]={type:'docx',file:file,name:file.name};
+  } else {
+    arch[id]={type:'txt',file:file,name:file.name};
+  }
+}
+function rmA(id){arch[id]=null;document.getElementById('pill'+id).innerHTML='';document.getElementById('f'+id).value=''}
+function tpst(id){document.getElementById('ps'+id).classList.toggle('open')}
+
+async function getText(id){
+  const paste=document.getElementById('tx'+id).value.trim();
+  if(paste)return paste;
+  const a=arch[id];
+  if(!a)return null;
+  if(a.type==='pdf'){
+    return await extractPDF(a.file);
+  } else if(a.type==='docx'){
+    const ab=await a.file.arrayBuffer();
+    if(typeof mammoth!=='undefined'){
+      const r=await mammoth.extractRawText({arrayBuffer:ab});
+      return r.value;
+    }
+    return '';
+  } else {
+    return await a.file.text();
+  }
+}
+
+function tokenize(text){
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9áéíóúñü\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+}
+
+function extractTopics(text){
+  const lines=text.split(/\n/).map(l=>l.trim()).filter(l=>l.length>3);
+  const topics=[];
+  const patterns=[
+    /^(\d+[\.\)\-\:])\s*(.+)/,
+    /^(\d+\.\d+[\.\)\-\:]?)\s*(.+)/,
+    /^([IVXLCDM]+[\.\)\-\:])\s*(.+)/,
+    /^[•\-\*\>]\s*(.+)/,
+    /^(Unidad|Tema|Módulo|Eje|Bloque|Capítulo|Competencia|Núcleo|Componente|Contenido)\s*\d*[\:\.\-]?\s*(.+)/i,
+  ];
+  for(const line of lines){
+    let matched=false;
+    for(const pat of patterns){
+      const m=line.match(pat);
+      if(m){
+        const topic=m[m.length-1].trim();
+        if(topic.length>3&&topic.length<200){
+          topics.push(topic);
+          matched=true;break;
+        }
+      }
+    }
+    if(!matched){
+      const upper=line===line.toUpperCase()&&line.length>4&&line.length<120&&!/^\d/.test(line);
+      if(upper)topics.push(line);
+      else if(line.length>5&&line.length<100&&!line.endsWith('.')&&!/^(el|la|los|las|un|una|se|por|para|con|que|del)/i.test(line)){
+        const words=line.split(/\s+/);
+        if(words.length<=8&&words.length>=2){
+          const hasKeyword=/función|ecuación|derivada|integral|límite|probabilidad|estadística|geometría|álgebra|trigonometría|logaritm|exponencial|matriz|vector|conjunto|número|polinomio|factorización|racionalización|proporcionalidad|desigualdad|inecuación|sistema|variable|distribución|muestreo|hipótesis|regresión|correlación|combinatoria|permutación|binomial|normal|poisson|bayes|frecuencia|mediana|moda|media|varianza|desviación|percentil|cuartil|asimetría|curtosis|gráfic|tabla|dato|potenciación|radicación|cónica|parábola|elipse|hipérbola|circunferencia|serie|taylor|riemann|optimización|concavidad|continuidad|diferencial|razón|cambio|pendiente|tangente|secante|coseno|seno|cotangente/i.test(line);
+          if(hasKeyword)topics.push(line);
+        }
+      }
+    }
+  }
+  return[...new Set(topics)].map(t=>t.replace(/^[\d\.\)\-\:\*\•]+\s*/,'').trim()).filter(t=>t.length>3);
+}
+
+function similarity(tokA,tokB){
+  if(!tokA.length||!tokB.length)return 0;
+  const setA=new Set(tokA),setB=new Set(tokB);
+  let inter=0;
+  for(const w of setA)if(setB.has(w))inter++;
+  const union=new Set([...tokA,...tokB]).size;
+  const jaccard=inter/union;
+  let subMatch=0;
+  for(const w of setA){for(const v of setB){if(w.length>4&&v.length>4){
+    if(w.includes(v)||v.includes(w))subMatch++;
+  }}}
+  const subScore=Math.min(subMatch/(Math.min(setA.size,setB.size)||1),1);
+  return jaccard*0.6+subScore*0.4;
+}
+
+function analyzeCobertura(textA,textB){
+  const topicsA=extractTopics(textA);
+  const topicsB=extractTopics(textB);
+  if(topicsB.length===0&&topicsA.length===0)return{temasComunes:[],temasAusentes:['No se pudieron extraer temas. Use la opción de pegar texto.'],temasAdicionales:[],porcentajeCobertura:0};
+  const comunes=[],ausentes=[],matchedA=new Set();
+  for(const tB of topicsB){
+    const tokB=tokenize(tB);
+    let best=null,bestS=0;
+    for(const tA of topicsA){
+      const tokA=tokenize(tA);
+      const s=similarity(tokA,tokB);
+      if(s>bestS){bestS=s;best=tA;}
+    }
+    if(bestS>=0.2){comunes.push(tB);if(best)matchedA.add(best);}
+    else ausentes.push(tB);
+  }
+  const adicionales=topicsA.filter(t=>!matchedA.has(t));
+  const pct=topicsB.length>0?Math.round((comunes.length/topicsB.length)*100):0;
+  return{temasComunes:comunes,temasAusentes:ausentes,temasAdicionales:adicionales,porcentajeCobertura:pct};
+}
+
+async function runIA(){
+  const errEl=document.getElementById('errIA');errEl.classList.remove('on');
+  document.getElementById('resIA').classList.remove('on');
+  document.getElementById('ldIA').classList.add('on');
+  document.getElementById('ldMsg').textContent='Extrayendo texto de los archivos...';
+  try{
+    const[textA,textB]=await Promise.all([getText('A'),getText('B')]);
+    if(!textA){throw new Error('Falta el contenido de la institución solicitante.');}
+    if(!textB){throw new Error('Falta el contenido de la institución receptora.');}
+    document.getElementById('ldMsg').textContent='Comparando contenidos temáticos...';
+    await new Promise(r=>setTimeout(r,300));
+    const result=analyzeCobertura(textA,textB);
+    document.getElementById('ldMsg').textContent='Generando resultados...';
+    await new Promise(r=>setTimeout(r,200));
+    renderIA(result);
+  }catch(e){
+    document.getElementById('errMsg').textContent=e.message;
+    errEl.classList.add('on');
+  }finally{
+    document.getElementById('ldIA').classList.remove('on');
+  }
+}
+
+function renderIA(r){
+  const pct=r.porcentajeCobertura;
+  const circ=239,off=circ-(pct/100)*circ;
+  const col=pct>=85?'#2D8C4E':pct>=70?'#E8B830':'#C0392B';
+  document.getElementById('ringPct').textContent=pct+'%';
+  const arc=document.getElementById('ringArc');arc.style.stroke=col;
+  setTimeout(()=>{arc.style.strokeDashoffset=off},80);
+  let verd=pct>=85?'Cobertura adecuada':pct>=70?'Cobertura parcial':pct>=50?'Cobertura insuficiente':'Cobertura crítica';
+  document.getElementById('iaVerd').textContent=verd;
+  const total=r.temasComunes.length+r.temasAusentes.length;
+  document.getElementById('iaDesc').textContent=r.temasComunes.length+' de '+total+' temas del syllabus receptor encontrados en el plan de área solicitante.';
+  fillT('cn-n','cn-l',r.temasComunes);fillT('br-n','br-l',r.temasAusentes);fillT('ad-n','ad-l',r.temasAdicionales);
+  let reco='<strong>Resumen:</strong> ';
+  if(pct>=85)reco+='La institución solicitante cubre la mayoría de los temas del syllabus receptor. Las brechas son menores.';
+  else if(pct>=70)reco+='Cobertura parcial. Se requieren complementos en los temas marcados como brechas.';
+  else reco+='Cobertura insuficiente. Se requieren complementos sustanciales en múltiples temas.';
+  if(r.temasAusentes.length>0)reco+=' <strong>Brechas principales:</strong> '+r.temasAusentes.slice(0,5).join(', ')+'.';
+  if(r.temasAdicionales.length>0)reco+=' <strong>Temas adicionales que aporta la solicitante:</strong> '+r.temasAdicionales.slice(0,5).join(', ')+'.';
+  document.getElementById('iaReco').innerHTML=reco;
+  document.getElementById('resIA').classList.add('on');
+  const cobF=document.getElementById('c-iCob');cobF.value=pct;cobF.classList.add('auto-filled');
+  document.getElementById('autoTag').style.display='inline-flex';
+  setTimeout(()=>cobF.scrollIntoView({behavior:'smooth',block:'center'}),600);
+}
+function fillT(nId,lId,items){document.getElementById(nId).textContent=items.length;document.getElementById(lId).innerHTML=items.length?items.map(t=>'<li>'+t+'</li>').join(''):'<li>Sin elementos identificados</li>';}
+
+function autoH(){const h=parseFloat(document.getElementById('c-iHsem').value)||0,s=parseFloat(document.getElementById('c-iSem').value)||40;if(h>0){const t=h*s;document.getElementById('c-iHtot').value=t;document.getElementById('c-iCred').value=(t/48).toFixed(2);}}
+function autoCr(){const t=parseFloat(document.getElementById('c-iHtot').value)||0;if(t>0)document.getElementById('c-iCred').value=(t/48).toFixed(2);}
+
+function runComp(){
+  const iCurso=document.getElementById('c-iCurso').value.trim(),iH=parseFloat(document.getElementById('c-iHtot').value)||0,iCob=parseFloat(document.getElementById('c-iCob').value)||0,iHerr=document.getElementById('c-iHerr').value.trim(),iLim=document.getElementById('c-iLim').value.trim().toLowerCase();
+  const rCurso=document.getElementById('c-rCurso').value.trim(),rH=parseFloat(document.getElementById('c-rHtot').value)||0,rCred=parseFloat(document.getElementById('c-rCred').value)||0,rHerr=document.getElementById('c-rHerr').value.trim(),rCtx=document.getElementById('c-rCtx').value;
+  if(!iCurso||iH<=0||!rCurso||rH<=0){alert('Complete los campos obligatorios.');return;}
+  const iCred=iH/48,dif=iH-rH;
+  const cH=iH>=rH,cCr=iCred>=rCred,cCob=iCob>=85,cHerr=!noHerr(iHerr);
+  const cCtx=!iLim.includes('sin contexto')&&!iLim.includes('no tiene contexto')&&!iLim.includes('no contexto')&&!iLim.includes('solo académico')&&!iLim.includes('netamente académico')&&!iLim.includes('solo academico');
+  const score=[cH,cCr,cCob,cHerr,cCtx].filter(Boolean).length;
+  let vt,vc,vbg,vbd;
+  if(score===5){vt='Homologación total';vc='var(--green)';vbg='var(--green-bg)';vbd='var(--green-b)';}
+  else if(score>=4){vt='Homologación parcial';vc='var(--info)';vbg='var(--info-bg)';vbd='var(--info-b)';}
+  else if(score>=3){vt='Homologación condicionada';vc='var(--amber)';vbg='var(--amber-bg)';vbd='var(--amber-b)';}
+  else{vt='Requiere complementos';vc='var(--red)';vbg='var(--red-bg)';vbd='var(--red-b)';}
+  document.getElementById('vBox').style.cssText='background:'+vbg+';border:1px solid '+vbd;
+  document.getElementById('vBox').innerHTML='<div class="vbox-lbl" style="color:'+vc+'">Veredicto de homologación</div><div class="vbox-title" style="color:'+vc+'">'+vt+'</div><div class="vbox-det" style="color:'+vc+'">Criterios cumplidos: '+score+'/5 · Diferencia horaria: '+(dif>=0?'+':'')+dif+' h</div>';
+  document.getElementById('th1').textContent=iCurso;document.getElementById('th2').textContent=rCurso;
+  const rows=[
+    {l:'Total de horas',a:iH+' h',b:rH+' h',ok:cH,si:'CUMPLE',no:'INSUFICIENTE'},
+    {l:'Créditos equivalentes',a:iCred.toFixed(2)+' cr',b:rCred+' cr',ok:cCr,si:'CUMPLE',no:'INSUFICIENTE'},
+    {l:'Cobertura temática',a:iCob>0?iCob+'%':'No especificado',b:'100%',ok:cCob,si:'ADECUADO',no:iCob>=70?'PARCIAL':'INSUFICIENTE'},
+    {l:'Herramientas tecnológicas',a:cHerr?iHerr:'No registra',b:rHerr||'—',ok:cHerr,si:'TIENE',no:'NO TIENE'},
+    {l:'Contexto de aplicación',a:cCtx?'Equivalente':'Diferente / Limitado',b:rCtx,ok:cCtx,si:'EQUIVALENTE',no:'DIFERENTE'},
+  ];
+  const tbody=document.getElementById('ctBody');tbody.innerHTML='';
+  rows.forEach(function(r){const cls=r.ok?'pill-g':r.no==='PARCIAL'?'pill-a':'pill-r';tbody.innerHTML+='<tr><td><strong>'+r.l+'</strong></td><td>'+r.a+'</td><td class="gold-td">'+r.b+'</td><td><span class="pill '+cls+'">'+(r.ok?r.si:r.no)+'</span></td></tr>';});
+  let reco='';
+  if(score===5)reco='La institución solicitante cumple todos los criterios. Se recomienda <strong>homologación total</strong>.';
+  else if(score>=4)reco='Se recomienda <strong>homologación parcial</strong>. El criterio incumplido puede subsanarse con nivelación.';
+  else if(score>=3){var f=[];if(!cH)f.push('horas insuficientes');if(!cCob)f.push('cobertura temática incompleta');if(!cHerr)f.push('ausencia de herramientas tecnológicas');if(!cCtx)f.push('contexto de aplicación diferente');reco='Se recomienda <strong>homologación condicionada</strong>. Complementar: '+f.join(', ')+'.';}
+  else reco='No se recomienda la homologación. Se requieren complementos en múltiples criterios.';
+  document.getElementById('compReco').innerHTML=reco;
+  document.getElementById('resComp').classList.add('on');document.getElementById('resComp').scrollIntoView({behavior:'smooth'});
+}
+
+function exportar(){
+  var t='ANÁLISIS COMPARATIVO DE HOMOLOGACIÓN ACADÉMICA\n'+'─'.repeat(50)+'\n\n';
+  t+='SOLICITANTE: '+(document.getElementById('c-iNom').value||'-')+'\nCurso: '+document.getElementById('c-iCurso').value+'\nHoras: '+document.getElementById('c-iHtot').value+' h  |  Créditos: '+document.getElementById('c-iCred').value+'\nCobertura: '+document.getElementById('c-iCob').value+'%\nHerramientas: '+document.getElementById('c-iHerr').value+'\n\n';
+  t+='RECEPTORA: '+(document.getElementById('c-rNom').value||'-')+'\nCurso: '+document.getElementById('c-rCurso').value+'\nHoras: '+document.getElementById('c-rHtot').value+' h  |  Créditos: '+document.getElementById('c-rCred').value+'\nContexto: '+document.getElementById('c-rCtx').value+'\n\n';
+  t+='VEREDICTO: '+(document.querySelector('.vbox-title')?.textContent||'')+'\nRECOMENDACIÓN: '+(document.getElementById('compReco')?.innerText||'')+'\n';
+  var a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(t);a.download='dictamen_homologacion.txt';a.click();
+}
+</script>
+</body>
+</html>
